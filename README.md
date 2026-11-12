@@ -1,9 +1,9 @@
 # Atualizador automático de planilhas
 
 Ferramenta para atualizar planilhas Excel automaticamente no Windows. Ao abrir
-`iniciar_atualizador.cmd`, o usuário informa o caminho da pasta e o nome do
-arquivo a atualizar. O lançador executa `AtualizarPlanilhas.exe`; os usuários
-não precisam instalar Python.
+`iniciar_atualizador.cmd`, abre-se uma janela para selecionar as planilhas. O
+lançador executa `AtualizarPlanilhas.exe`; os usuários não precisam instalar
+Python.
 
 O programa atualiza duas vezes as consultas da planilha informada, atualiza as
 tabelas dinâmicas, salva e fecha o arquivo.
@@ -21,26 +21,24 @@ sendo necessário, pois é usado para abrir, atualizar e salvar a planilha.
 ## Executando
 
 Na pasta compartilhada do projeto, mantenha `iniciar_atualizador.cmd` e
-`AtualizarPlanilhas.exe` juntos e abra o `.cmd`. O programa solicitará:
+`AtualizarPlanilhas.exe` juntos e abra o `.cmd`:
 
-1. O caminho da pasta onde está a planilha.
-2. O nome do arquivo, com ou sem extensão.
-3. Após cada tentativa, se deseja atualizar outra planilha, inclusive quando a
-   tentativa anterior falhar.
+1. Clique em **Adicionar planilhas...** e selecione um ou mais arquivos.
+2. Para adicionar arquivos de outras pastas, clique novamente em **Adicionar
+   planilhas...** e navegue até outra pasta.
+3. Remova arquivos selecionados ou limpe a lista, se necessário.
+4. Clique em **Atualizar lista**. As planilhas serão atualizadas em sequência e
+   a janela mostrará o progresso de cada arquivo, incluindo **Atualizar Tudo
+   1/2** e **2/2**, seguido de um resumo e eventuais falhas.
 
-Por exemplo:
-
-```text
-Caminho da pasta: Y:\USERS\BRUNO PASTA E\1 - Planilha Acompanhamento\2. TABELA G
-Nome do arquivo: ACOMPANHAMENTO_PASTA_G_Novembro_2026.xlsm.xlsx
-```
-
-Se o nome for informado sem extensão, o programa procura automaticamente:
+O seletor mostra estes formatos:
 
 - `.xlsx`
 - `.xlsm`
 - `.xlsb`
 - `.xls`
+
+Em cada janela de seleção, use Ctrl ou Shift para escolher vários arquivos.
 
 ## Comportamento
 

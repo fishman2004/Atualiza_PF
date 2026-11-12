@@ -1,6 +1,5 @@
 @echo off
 setlocal
-pushd "%~dp0" >nul
 
 if not exist "%~dp0AtualizarPlanilhas.exe" (
     echo Nao foi encontrado AtualizarPlanilhas.exe nesta pasta.
@@ -10,8 +9,4 @@ if not exist "%~dp0AtualizarPlanilhas.exe" (
     exit /b 1
 )
 
-"%~dp0AtualizarPlanilhas.exe"
-
-popd >nul
-echo.
-pause
+start "" "%~dp0AtualizarPlanilhas.exe"
