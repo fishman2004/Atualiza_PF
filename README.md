@@ -1,66 +1,76 @@
-# Atualizador automático de planilhas
+# AtualizaPF
 
-Ferramenta para atualizar planilhas Excel automaticamente no Windows. Ao abrir
-`iniciar_atualizador.cmd`, uma janela permite selecionar uma ou mais planilhas.
-O lançador executa `AtualizarPlanilhas.exe`, portanto os usuários não precisam
-instalar Python.
+**Suas planilhas do Excel atualizadas sozinhas.** Cadastre os arquivos uma vez, escolha os dias e horários e acompanhe tudo em uma janela no Windows.
 
-O programa atualiza duas vezes as consultas da planilha, atualiza as tabelas
-dinâmicas, salva e fecha o arquivo.
+O AtualizaPF é uma evolução do [Atualizador automático de planilhas](https://github.com/brunoanalista7/Atualizador_Excel), criado por Bruno. A [versão original](docs/README-versao-original.md) continua neste repositório, sem alterações no código.
+
+![Lista de planilhas do AtualizaPF com a situação de cada arquivo](docs/img/lista.png)
+
+## Baixar
+
+| Edição | Para quê | Precisa do Excel? | Download |
+| --- | --- | --- | --- |
+| **AtualizaPF 0.2.0** | Uso real. Atualiza e salva as suas planilhas. | Sim | [Baixar aplicativo](downloads/AtualizaPF-v0.2.0-win-x64.zip?raw=true) |
+| **Demo 0.1.0** | Teste rápido de 32 segundos com dados fictícios. | Não | [Baixar demo](downloads/AtualizaPF-Demo-v0.1.0-win-x64.zip?raw=true) |
+
+Não é preciso instalar Python. As somas para conferir os arquivos estão em [SHA256SUMS.txt](downloads/SHA256SUMS.txt).
+
+## Primeiro uso
+
+1. Extraia o ZIP em uma pasta permanente e abra `AtualizaPF.exe`.
+2. Clique em **Adicionar planilhas** e escolha uma **cópia de teste**.
+3. Abra a configuração da linha e marque **Criar backup**.
+4. Clique em **Atualizar agora** e confira o resultado na **Fila**, no **Histórico** e no próprio Excel.
+5. Se deu certo, cadastre as planilhas do dia a dia e ative a agenda.
+
+> [!WARNING]
+> O aplicativo salva nos arquivos originais. Comece com cópias e deixe o backup ligado, pois ele vem desligado.
+
+## O que ele faz
+
+- Atualiza consultas, incluindo Power Query, e tabelas dinâmicas pelo Excel instalado.
+- Agenda por intervalo ou horário fixo, com escolha dos dias da semana.
+- Configura uma planilha ou várias de uma vez, organizadas em grupos.
+- Roda em segundo plano, junto ao relógio, e pode iniciar com o Windows.
+- Tenta de novo em 5 e 15 minutos quando o arquivo está em uso ou a rede falha.
+- Confere uma célula de data ou texto antes de salvar, se você quiser.
+- Não salva a planilha quando uma consulta falha ou volta vazia.
+- Guarda o histórico e exporta em CSV.
+- Oferece cinco temas: Sistema, Claro, Escuro, Grafite e Alto contraste.
+
+![Agendamentos no AtualizaPF](docs/img/agenda.png)
 
 ## Requisitos
 
-- Windows
-- Microsoft Excel instalado
-- Acesso à pasta de rede do projeto e à pasta da planilha
-- Unidade de rede da planilha disponível no computador do usuário
+- Windows x64 com .NET Framework 4.8 e WebView2 Runtime
+- Excel para desktop instalado e ativado (só para a edição funcional)
+- Computador ligado, sem suspensão, com a sessão do Windows aberta e acesso às planilhas e fontes
 
-O executável inclui o runtime do Python e suas dependências. O Excel continua
-sendo necessário, pois é usado para abrir, atualizar e salvar a planilha.
+## Limites desta versão
 
-## Uso
+- A 0.2.0 é um piloto. Foi testada com arquivos sintéticos e ainda não passou por homologação em rede corporativa.
+- O executável não tem assinatura digital, então o Windows pode mostrar um aviso ao abrir.
+- Planilhas com vínculos externos de fórmula, compartilhamento legado, macros antigas do Excel 4 ou conexões do modelo de dados são recusadas e precisam de atualização manual.
+- Use um único computador por planilha compartilhada. Não há coordenação entre máquinas.
+- Os backups não são apagados automaticamente.
 
-Na pasta compartilhada do projeto, mantenha `iniciar_atualizador.cmd` e
-`AtualizarPlanilhas.exe` juntos e abra o arquivo `.cmd`:
+Veja o [manual](aplicativo/LEIA-ME.txt) e os [testes realizados](aplicativo/VALIDACAO.md).
 
-1. Clique em **Adicionar planilhas...** e selecione um ou mais arquivos.
-2. Para adicionar arquivos de outras pastas, repita o procedimento.
-3. Remova arquivos selecionados ou limpe a lista, se necessário.
-4. Clique em **Atualizar lista**.
+## O que há no repositório
 
-O seletor aceita `.xlsx`, `.xlsm`, `.xlsb` e `.xls`. Use Ctrl ou Shift para
-selecionar vários arquivos em uma mesma janela.
+| Caminho | Conteúdo |
+| --- | --- |
+| [`downloads/`](downloads/) | Pacotes prontos para Windows |
+| [`aplicativo/`](aplicativo/) | Código do AtualizaPF funcional |
+| [`demonstracao/`](demonstracao/) | Código da demo |
+| `atualizar_planilhas.py`, `iniciar_atualizador.cmd`, `AtualizarPlanilhas.exe` | Versão original |
 
-## Comportamento
-
-- A planilha só é considerada atualizada após ser salva.
-- Arquivos abertos como somente leitura não são modificados.
-- Cada execução cria uma instância local do Excel, permitindo atualizações
-  simultâneas em computadores diferentes.
-- Se duas pessoas tentarem atualizar o mesmo arquivo ao mesmo tempo, o Excel
-  pode abrí-lo como somente leitura; nesse caso, a execução não o salvará.
-- As consultas são configuradas para aguardar a conclusão no modo síncrono.
-- Arquivos `.xlsm` podem ser atualizados; as macros são mantidas, mas o
-  atualizador não executa código VBA.
-
-## Desenvolvimento
-
-O código-fonte está em `atualizar_planilhas.py`. Para executá-lo diretamente:
-
-```powershell
-py -m pip install pywin32
-py atualizar_planilhas.py
-```
-
-O executável distribuído é um artefato compilado para Windows. Alterações no
-código-fonte devem ser testadas com o Excel instalado antes de gerar uma nova
-versão.
+Para compilar, siga o README de cada pasta.
 
 ## Contribuindo
 
-Contribuições são bem-vindas. Consulte [CONTRIBUTING.md](CONTRIBUTING.md) para
-saber como reportar problemas, sugerir melhorias e enviar alterações.
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md). Não envie planilhas reais, credenciais nem o histórico exportado, que contém caminhos completos dos arquivos.
 
 ## Licença
 
-Este projeto é distribuído sob a licença [MIT](LICENSE).
+[MIT](LICENSE). Os avisos das dependências estão em `licenses/`, dentro de cada edição.

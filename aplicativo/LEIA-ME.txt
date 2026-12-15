@@ -1,0 +1,23 @@
+AtualizaPF 0.2.0 • Aplicativo funcional para Windows x64
+
+Esta edição abre o Excel e salva as planilhas originais.
+
+Primeiro uso
+1. Extraia o ZIP em uma pasta local permanente. Abra AtualizaPF.exe.
+2. Escolha Adicionar planilhas e selecione uma cópia de teste confiável.
+3. Clique no botão de configuração da linha. Escolha o grupo e, se desejar, marque Criar backup. Mantenha o modo Manual para testar.
+4. Clique em Atualizar agora e confirme. Confira na Fila e no Histórico se o conteúdo esperado foi salvo. Compare a cópia no Excel.
+5. Depois da conferência, adicione as planilhas desejadas e configure dias e horários. Marque Ativar agenda e confirme. Novos cadastros começam no modo manual.
+6. Para aplicar as mesmas regras a vários arquivos, selecione as linhas e clique em Configurar. Isso substitui a configuração individual dos arquivos escolhidos.
+
+Condições de uso
+• Windows x64, Excel desktop instalado e ativado, WebView2 Runtime e .NET Framework 4.8. O pacote já inclui o Python. Este executável de teste não é assinado.
+• Deixe o PC ligado, sem suspensão, com o usuário conectado e acesso às fontes. Minimize para continuar. Para voltar, clique duas vezes no ícone junto ao relógio. Sair interrompe agendamentos e descarta a fila pendente.
+• A inicialização com o Windows vem desligada. Para ativar, deixe o executável em uma pasta permanente, abra Configurações e confirme a opção. Desative antes de mover ou excluir o aplicativo.
+• Pausar agendas suspende os novos disparos e repetições automáticas. Pausar fila termina o arquivo atual e mantém os seguintes em espera.
+• Cada tentativa usa uma instância isolada do Excel. O aplicativo solicita duas atualizações das consultas compatíveis, atualiza tabelas dinâmicas e recalcula. Não executa uma macro de atualização VBA. Arquivos protegidos, vínculos externos de fórmula e alguns tipos de conexão podem precisar de intervenção.
+• Se o arquivo estiver ocupado ou a rede indisponível, a fila continua. Para bloqueios reconhecidos, o aplicativo tenta novamente em 5 e 15 minutos a partir da primeira falha. Em caso de resultado incerto, a agenda da planilha é desativada. Confira o arquivo antes de retomar.
+• A confirmação do Excel não garante a data do conteúdo recebido. Para relatórios críticos, configure a validação de data ou texto em uma célula. Consultas sem linhas ou não verificáveis podem gerar revisão mesmo quando o resultado vazio é intencional.
+• As cópias de segurança opcionais ficam na subpasta “AtualizaPF - Backups” ao lado dos arquivos. Elas usam espaço e permanecem até que sejam removidas pelo responsável. Verifique as permissões do local. O formato .xls usa uma cópia de trabalho temporária na mesma pasta. Em caso de interrupção, verifique se restou algum arquivo ~PF-.
+• Use somente planilhas e origens confiáveis. Prefira um único computador responsável pela atualização de cada arquivo compartilhado. Não existe coordenação central entre computadores.
+• O cadastro, as regras e o histórico ficam em %LOCALAPPDATA%\AtualizaPF\rotinas.sqlite3. A exportação CSV inclui caminhos completos. Não compartilhe o banco ou relatórios sem revisar os dados.

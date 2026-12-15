@@ -1,0 +1,35 @@
+{
+  "versao": 1,
+  "modo": "simulacao",
+  "titulo": "Rotina da manhã",
+  "dia": "segunda-feira",
+  "agenda": {
+    "dias_iso": [1, 2, 3, 4, 5],
+    "inicio": "08:00",
+    "fim": "18:00",
+    "intervalo_minutos": 30
+  },
+  "exemplos": [
+    {"id": "vendas", "nome": "Vendas.xlsx"},
+    {"id": "estoque", "nome": "Estoque.xlsb"},
+    {"id": "custos", "nome": "Custos.xlsx"}
+  ],
+  "eventos": [
+    {"segundo": 0, "hora": "08:00", "id": "vendas", "tentativa": 1, "estado": "atualizando"},
+    {"segundo": 4, "hora": "08:01", "id": "vendas", "tentativa": 1, "estado": "verificando"},
+    {"segundo": 7, "hora": "08:02", "id": "vendas", "tentativa": 1, "estado": "concluido"},
+    {"segundo": 8, "hora": "08:02", "id": "estoque", "tentativa": 1, "estado": "ocupado", "repetir_as": "08:07"},
+    {"segundo": 10, "hora": "08:02", "id": "custos", "tentativa": 1, "estado": "atualizando"},
+    {"segundo": 14, "hora": "08:03", "id": "custos", "tentativa": 1, "estado": "verificando"},
+    {"segundo": 17, "hora": "08:04", "id": "custos", "tentativa": 1, "estado": "concluido"},
+    {"segundo": 24, "hora": "08:07", "id": "estoque", "tentativa": 2, "estado": "atualizando"},
+    {"segundo": 28, "hora": "08:08", "id": "estoque", "tentativa": 2, "estado": "verificando"},
+    {"segundo": 32, "hora": "08:09", "id": "estoque", "tentativa": 2, "estado": "concluido"}
+  ],
+  "resultado": {
+    "arquivos_concluidos": 3,
+    "tentativas": 4,
+    "pendencias": 0,
+    "proxima_rodada": "08:30"
+  }
+}

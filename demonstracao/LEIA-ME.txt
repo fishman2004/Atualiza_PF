@@ -1,0 +1,21 @@
+AtualizaPF Demo 0.1.0 | Windows x64
+
+1. Extraia a pasta inteira. Abra AtualizaPF-Demo.exe.
+2. Escolha Iniciar demonstração e depois Adicionar exemplos.
+3. Deixe os três exemplos marcados e selecione Salvar grupo.
+4. Abra Configurar agenda. Confira os próximos horários e escolha Confirmar agenda.
+5. Escolha Simular agora. Em 32 segundos, você verá três arquivos concluídos em quatro tentativas.
+6. No histórico, filtre por Estoque.xlsb para entender o que aconteceu.
+
+Pausar congela o relógio. Avançar evento aplica um passo e mantém a pausa.
+O menu de tema fica no alto, à direita. Reiniciar demonstração zera apenas os dados fictícios da sessão.
+
+Requisitos
+Windows x64 com Microsoft Edge WebView2 Runtime e .NET Framework 4.8.
+A demo já contém o interpretador necessário. Não pede cadastro, Excel nem conexão de rede.
+O executável é uma versão de teste sem assinatura digital.
+
+Esta edição não abre planilhas reais, não envia dados e não ativa agendamentos do Windows.
+O aplicativo grava a preferência de aparência em %LOCALAPPDATA%\AtualizaPF-Demo\tema.txt.
+Os arquivos auxiliares da janela e do executável usam armazenamento temporário.
+Os avisos das dependências estão na pasta licenses.

@@ -1,0 +1,348 @@
+.loading {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 95vh;
+  gap: 12px;
+}
+.howto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+  margin: 32px 0 0;
+}
+.howto section {
+  border-top: 1px solid var(--line);
+  padding: 22px 4px;
+}
+.howto h2 {
+  font-size: 17px;
+  margin: 14px 0 5px;
+}
+.step {
+  display: inline-grid;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--mint);
+  color: var(--fore);
+  font-size: 14px;
+  font-weight: 700;
+}
+.wrap {
+  max-width: 1520px;
+}
+.sectionTitle > div > p {
+  max-width: 620px;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+}
+.identity svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 31px;
+}
+.filedata {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.filedata > * {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 100%;
+}
+.filedata b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.filedata small {
+  font-weight: 400;
+  font-size: 12.5px;
+}
+.tablebox .filebtn {
+  padding: 3px 0;
+  background: transparent;
+  border: 0;
+  max-width: clamp(160px, 18vw, 360px);
+  font-weight: 400;
+}
+.filebtn:hover:enabled {
+  text-decoration: underline;
+}
+th,
+td {
+  padding-inline: 12px;
+}
+th.box,
+td.box {
+  width: 36px;
+  padding-right: 0;
+  padding-left: 15px;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  min-height: 0;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.desc {
+  white-space: normal;
+  max-width: 220px;
+  min-width: 140px;
+  font-size: 13px;
+}
+.check,
+.item,
+.preview,
+.warning,
+.foot {
+  font-size: 14px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+.preview {
+  color: var(--fore);
+  background: var(--mint);
+  padding: 11px 14px;
+  border-radius: 9px;
+  margin: 14px 0 0;
+  font-weight: 600;
+  line-height: 1.75;
+  font-size: 13.5px;
+}
+.preview svg {
+  margin-right: 6px;
+  vertical-align: text-bottom;
+}
+details {
+  margin-top: 16px;
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details .field {
+  margin-block: 8px;
+}
+dialog {
+  width: min(550px, 94vw);
+  max-height: 92vh;
+}
+dialog p,
+dialog li,
+.item,
+.row strong,
+.guide span {
+  overflow-wrap: anywhere;
+}
+dialog ul {
+  padding-left: 18px;
+}
+dialog .modal > .row {
+  flex-wrap: nowrap;
+}
+.detail .buttons {
+  margin-top: 20px;
+}
+.loading .mark {
+  width: 52px;
+  height: 52px;
+}
+.selection {
+  margin: 6px 0 16px;
+  background: var(--mint);
+  color: var(--fore);
+  padding: 10px 16px;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.selection button:not(.primary) {
+  color: var(--text);
+}
+.buttons.compact {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.sectionTitle {
+  flex-wrap: wrap;
+}
+.sectionTitle > div {
+  flex: 1 1 280px;
+}
+.item {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.item:last-child {
+  border: 0;
+}
+.item b {
+  font-size: 15px;
+}
+.item p {
+  margin: 4px 0;
+}
+.item button {
+  flex-shrink: 0;
+}
+.item .identity {
+  max-width: min(63%, 48vw);
+}
+.filters select {
+  max-width: min(400px, 100%);
+}
+.foot {
+  font-size: 12.5px;
+  margin-top: 14px;
+}
+.activity {
+  height: 5px;
+  border-radius: 4px;
+  background: linear-gradient(95deg, var(--mint), var(--accent), var(--mint));
+  background-size: 200% 100%;
+  margin: 18px 0 12px;
+  animation: running 2s linear infinite;
+}
+@keyframes running {
+  from {
+    background-position: 200%;
+  }
+  to {
+    background-position: 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .activity {
+    animation: none;
+  }
+}
+.empty h2 {
+  color: var(--text);
+  font-size: 18px;
+  margin-top: 8px;
+}
+.empty button {
+  margin-top: 16px;
+}
+.warning {
+  background: var(--warning);
+  color: var(--warntext);
+  padding: 13px 16px;
+  border-radius: 10px;
+  margin: 8px 0 18px;
+}
+.warning svg {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+.badge.ok,
+.badge.scheduled,
+.badge.running,
+.badge.queued {
+  color: var(--fore);
+  background: var(--mint);
+}
+.badge.busy,
+.badge.review,
+.badge.retry {
+  color: var(--warntext);
+  background: var(--warning);
+}
+@media (max-width: 1100px) {
+  td,
+  th {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .filedata b {
+    font-size: 13px;
+  }
+  .filedata small {
+    font-size: 12px;
+  }
+  .tablebox .filebtn {
+    max-width: 153px;
+  }
+  .desc {
+    min-width: 115px;
+  }
+}
+@media (max-width: 800px) {
+  .howto {
+    gap: 12px;
+  }
+  .howto h2 {
+    font-size: 15px;
+  }
+  .howto p {
+    font-size: 13px;
+  }
+  .headerRight {
+    gap: 7px;
+  }
+  .filedata small {
+    max-width: 138px;
+  }
+  .item {
+    padding: 15px;
+  }
+  .row.item {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 590px) {
+  .howto {
+    display: block;
+  }
+  .howto section {
+    padding: 12px 0;
+  }
+}
+.card:empty {
+  display: none;
+}
+dialog form .end {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 17px;
+  margin-bottom: -17px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 26px 0 var(--surface);
+}
+dialog {
+  scroll-padding-bottom: 80px;
+}
+dialog .modal form > p:first-child {
+  margin: 4px 0 12px;
+}
+dialog .modal form .segments {
+  margin: 12px 0;
+}
+dialog .modal .check {
+  margin-top: 10px;
+}

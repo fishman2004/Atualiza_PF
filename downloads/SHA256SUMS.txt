@@ -1,0 +1,2 @@
+ea4a1a91b865a0f0536f47cdf139dd7a9ed3ad23efd62c5168c918f24a22fbd9  AtualizaPF-Demo-v0.1.0-win-x64.zip
+6c1b0a72988d65fcbc055940264ec64fc052c53936a0f50c4ff4ba235cd3be96  AtualizaPF-v0.2.0-win-x64.zip
