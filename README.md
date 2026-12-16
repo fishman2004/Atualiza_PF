@@ -67,7 +67,7 @@ O código está separado em [aplicativo](aplicativo/), [demonstração](demonstr
 
 ## Projetos irmãos
 
-[Pombo](https://github.com/fishman2004/pombo) · [Hub dos Analistas](https://github.com/fishman2004/hub-analistas)
+[Pombo](https://github.com/fishman2004/pombo)
 
 ## Autores e licença
 
