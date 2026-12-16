@@ -1,0 +1,319 @@
+.perf {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  --bar-ok: var(--accent);
+  --bar-fail: #bd5b13;
+  --bar-block: #758694;
+}
+[data-theme='Escuro'] .perf,
+[data-theme='Grafite'] .perf {
+  --bar-fail: #ffba71;
+  --bar-block: #a4b6d2;
+}
+[data-theme='Alto contraste'] .perf {
+  --bar-fail: #fff;
+  --bar-block: #0ff;
+}
+.perf-toolbar,
+.perf-line,
+.perf-selection,
+.perf-legend,
+.perf-values span,
+.perf-legend span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.perf-toolbar > div {
+  margin-right: auto;
+}
+.perf-toolbar > div small {
+  display: block;
+  margin-top: 4px;
+}
+.perf-toolbar select:first-of-type {
+  max-width: min(30%, 320px);
+}
+.perf-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.perf-values .card {
+  padding: 16px 18px;
+}
+.perf-values .card:first-child {
+  background: var(--mint);
+  color: var(--fore);
+  border-color: color-mix(in srgb, var(--fore) 16%, var(--line));
+}
+.perf-values .card:first-child small {
+  color: inherit;
+}
+.perf-values span {
+  font-weight: 600;
+  gap: 7px;
+}
+.perf-values span svg {
+  width: 17px;
+  height: 17px;
+}
+.perf-values strong {
+  display: block;
+  font-size: clamp(21px, 2.15vw, 32px);
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+  margin: 6px 0 4px;
+}
+.perf-values small {
+  font-size: 12.5px;
+}
+.perf-line,
+.perf-selection {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.perf h2 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.perf-toolbar h2 {
+  font-size: 20px;
+}
+.perf-graph {
+  padding: 19px 21px 16px;
+  min-width: 0;
+}
+.perf-legend {
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.perf-legend span {
+  gap: 6px;
+}
+.perf-legend span:before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.perf-bars {
+  display: flex;
+  padding: 6px 0 4px;
+  max-width: 100%;
+  overflow: auto;
+}
+.perf-bars button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 39px;
+  gap: 6px;
+  padding: 4px 0 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+}
+.perf-bars[data-days='30'] button {
+  min-width: 19px;
+}
+.perf-bars[data-days='30'] .perf-volume b,
+.perf-bars[data-days='30'] small {
+  font-size: 11px;
+}
+.perf-bars[data-days='30'] .perf-volume b {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+}
+.perf-bars button:hover:enabled {
+  background: var(--soft);
+  color: var(--text);
+}
+.perf-bars button[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--fore);
+  border-color: var(--fore);
+}
+.perf-bars button:focus-visible {
+  outline-offset: -3px;
+}
+.perf-bars small {
+  font-size: 12px;
+}
+.perf-stack {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 110px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(var(--line) 1px, transparent 1px) center bottom / 100% 50%;
+}
+.perf-volume {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  max-height: 80%;
+  width: min(52%, 46px);
+  border-radius: 5px 5px 0 0;
+}
+.perf-volume b {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.perf-volume i {
+  width: 100%;
+  display: block;
+  height: auto;
+  flex-basis: 0;
+  border-radius: 0;
+  margin: 0;
+}
+.perf-volume i:last-of-type {
+  border-radius: 3px 3px 0 0;
+}
+.perf-volume i:nth-of-type(1),
+.perf-legend span:nth-child(1):before {
+  background: var(--bar-ok);
+}
+.perf-volume i:nth-of-type(2),
+.perf-legend span:nth-child(2):before {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--bar-fail) 0 3px,
+    color-mix(in srgb, var(--bar-fail) 64%, var(--surface)) 3px 5px
+  );
+}
+.perf-volume i:nth-of-type(3),
+.perf-legend span:nth-child(3):before {
+  background: var(--bar-block);
+}
+.perf-files > .perf-line,
+.perf-zero {
+  padding: 14px 20px;
+}
+.perf-sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.perf-sheet summary {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(105px, 18%) minmax(90px, 16%) 118px 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  font-weight: 500;
+}
+.perf-sheet summary:hover,
+.perf-sheet[open] summary {
+  background: var(--soft);
+}
+.perf-sheet summary > svg {
+  width: 17px;
+  height: 17px;
+}
+.perf-sheet[open] summary > svg {
+  transform: rotate(180deg);
+}
+.perf-sheet small,
+.perf-id b {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.perf-id {
+  min-width: 0;
+}
+.perf-cnt {
+  font-weight: 600;
+}
+.perf-sheet small {
+  font-weight: 400;
+  font-size: 12.5px;
+}
+.perf-sheet .badge {
+  justify-self: start;
+}
+.perf-details {
+  padding: 14px 20px 20px;
+  overflow-wrap: anywhere;
+}
+.perf-details button,
+.perf-advice {
+  margin-top: 12px;
+}
+.perf-advice {
+  padding: 14px 16px;
+  color: var(--warntext);
+  background: var(--warning);
+  border-radius: 9px;
+}
+.perf-advice p {
+  margin-top: 4px;
+  color: inherit;
+}
+.perf-advice.resolved {
+  color: var(--fore);
+  background: var(--mint);
+}
+@media (max-width: 1050px) {
+  .perf-values .card {
+    padding: 14px 11px;
+  }
+  .perf-values {
+    gap: 8px;
+  }
+  .perf-values small {
+    font-size: 12px;
+  }
+  .perf-graph {
+    padding-inline: 14px;
+  }
+  .perf-sheet summary {
+    padding-inline: 14px;
+    grid-template-columns: minmax(100px, 1fr) 110px 94px 108px 17px;
+  }
+}
+@media (max-height: 620px) {
+  aside .brand {
+    min-height: 54px;
+    height: 54px;
+  }
+  aside nav {
+    padding-top: 4px;
+  }
+  aside nav small {
+    margin-bottom: 6px;
+  }
+  aside button {
+    min-height: 39px;
+    padding-block: 7px;
+  }
+  aside .sidebottom {
+    padding-top: 8px;
+  }
+  aside .divider {
+    margin-block: 4px;
+  }
+}
+@media (forced-colors: active) {
+  .perf-volume i,
+  .perf-legend span:before {
+    forced-color-adjust: none;
+  }
+  .perf {
+    --bar-ok: Highlight;
+    --bar-fail: ButtonText;
+    --bar-block: GrayText;
+  }
+}

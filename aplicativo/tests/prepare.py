@@ -20,8 +20,9 @@ try:
     create(app,target/'Vendas.xlsx',51,source)
     create(app,target/'Estoque.xlsb',50)
     create(app,target/'Custos.xlsm',52)
+    create(app,target/'Legado.xls',56)
     source.write_text('novo')
-    db.add([str(target/n) for n in ('Vendas.xlsx','Estoque.xlsb','Custos.xlsm')])
+    db.add([str(target/n) for n in ('Vendas.xlsx','Estoque.xlsb','Custos.xlsm','Legado.xls')])
 finally:
     db.db.close()
     app.Quit()

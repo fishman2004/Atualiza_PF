@@ -4,12 +4,14 @@ import { days, schedule, type Agenda } from './agenda';
 import type { Cmd, FileItem, Rule } from './types';
 
 export function Editor({
+  catalog,
   files,
   run,
   close,
   now,
 }: {
   files: FileItem[];
+  catalog: FileItem[];
   run: Cmd;
   close: () => void;
   now: number;
@@ -17,10 +19,17 @@ export function Editor({
   const first = files[0];
   const [a, set] = useState(first.agenda);
   const [group, rename] = useState(first.group);
-  const [backup, copy] = useState(first.backup);
+  const legacy = files.every((f) => f.name.toLowerCase().endsWith('.xls'));
+  const [backup, copy] = useState(legacy || first.backup);
+  const [keep, setKeep] = useState(files.length === 1 ? first.keep || 0 : 0);
+  const [deps, setDeps] = useState<string[]>(first.requires || []);
+  const [lookup, setLookup] = useState('');
   const [timeout, limit] = useState(first.timeout / 60);
   const [rule, change] = useState<Rule | null>(first.rule);
   const [enabled, activate] = useState(first.enabled);
+  const [watch, observe] = useState(first.watch || '');
+  const [reading, setReading] = useState(false);
+  const [watchError, setWatchError] = useState('');
   const patch = (v: Partial<Agenda>) => set({ ...a, ...v });
   const { error, times } = schedule(a, now);
   const automatic = a.mode !== 'manual';
@@ -46,6 +55,9 @@ export function Editor({
             timeout,
             rule,
             backup,
+            ...(files.length === 1 ? { watch: watch || null } : {}),
+            keep,
+            requires: files.length === 1 ? deps : null,
           })
         )
           close();
@@ -55,7 +67,7 @@ export function Editor({
         {files.length === 1 ? first.name : files.length + ' planilhas selecionadas'} ·{' '}
         {collision
           ? 'As configurações abaixo vão substituir as regras individuais.'
-          : 'O arquivo só é atualizado quando você pede ou ativa a agenda.'}
+          : 'A agenda também executa as origens vinculadas.'}
       </p>
       <label className="field">
         Grupo
@@ -146,6 +158,98 @@ export function Editor({
           )}
         </>
       )}
+      {automatic && files.length === 1 && (
+        <details open={!!watch} className="source-choice">
+          <summary>Monitorar fonte {watch ? '· Configurado' : '· Opcional'}</summary>
+          <p>
+            A primeira rodada agendada atualiza a planilha. Nas próximas, o Excel só abre se a data de
+            modificação ou o tamanho da fonte mudar.
+          </p>
+          {watch && <p className="preview">{watch}</p>}
+          <div className="buttons">
+            <button
+              type="button"
+              disabled={reading}
+              onClick={async () => {
+                setReading(true);
+                setWatchError('');
+                try {
+                  const path = await window.pywebview!.api.pick_source(first.id);
+                  if (path) observe(path);
+                } catch {
+                  setWatchError('Escolha um arquivo disponível e diferente da planilha de destino.');
+                } finally {
+                  setReading(false);
+                }
+              }}
+            >
+              {watch ? 'Trocar fonte' : 'Escolher fonte'}
+            </button>
+            {watch && (
+              <button
+                type="button"
+                onClick={() => {
+                  observe('');
+                  setWatchError('');
+                }}
+              >
+                Desativar monitoramento
+              </button>
+            )}
+          </div>
+          {watchError && <p role="alert">{watchError}</p>}
+          <p>
+            Use um arquivo externo, como CSV, TXT ou Excel. A escolha não altera as consultas.
+            Atualizações manuais e chamadas por dependência continuam funcionando.
+          </p>
+        </details>
+      )}
+      {files.length > 1 && files.some((f) => f.watch) && (
+        <p>As fontes monitoradas serão preservadas. Edite cada planilha para trocá-las.</p>
+      )}
+      {files.length === 1 && catalog.length > 1 ? (
+        <details>
+          <summary>Atualizar antes desta planilha ({deps.length})</summary>
+          <p>
+            As origens também serão salvas, mesmo no modo manual. Se uma falhar, esta planilha não será
+            atualizada.
+          </p>
+          {catalog.length > 6 && (
+            <input
+              type="search"
+              placeholder="Buscar origem"
+              aria-label="Buscar origem"
+              value={lookup}
+              onChange={(e) => setLookup(e.target.value)}
+            />
+          )}
+          <div className="origins">
+            {catalog
+              .filter((f) => f.id !== first.id && f.path.toLowerCase().includes(lookup.toLowerCase()))
+              .map((f) => (
+                <label key={f.id}>
+                  <input
+                    type="checkbox"
+                    checked={deps.includes(f.id)}
+                    onChange={(e) =>
+                      setDeps(e.target.checked ? [...deps, f.id] : deps.filter((id) => id !== f.id))
+                    }
+                  />
+                  <span>
+                    <b>{f.name}</b>
+                    <small>{f.path}</small>
+                  </span>
+                </label>
+              ))}
+          </div>
+        </details>
+      ) : (
+        files.length > 1 && (
+          <p>
+            Os vínculos entre planilhas serão mantidos. Edite um arquivo de cada vez para alterá-los.
+          </p>
+        )
+      )}
       <details open={!!rule}>
         <summary>Validação e limite de tempo</summary>
         <label className="field">
@@ -217,9 +321,37 @@ export function Editor({
         )}
       </details>
       <label className="check">
-        <input type="checkbox" checked={backup} onChange={(e) => copy(e.target.checked)} />
-        Criar backup na subpasta “AtualizaPF - Backups” antes de salvar
+        <input
+          type="checkbox"
+          checked={backup}
+          disabled={legacy}
+          onChange={(e) => copy(e.target.checked)}
+        />
+        Criar backup na subpasta “AtualizaPF - Backups” ao salvar
       </label>
+      {files.some((f) => f.name.toLowerCase().endsWith('.xls')) && (
+        <p>O backup é obrigatório para arquivos XLS.</p>
+      )}
+      {backup && (
+        <div className="retention">
+          <label className="field">
+            Quantas cópias guardar?
+            <select value={keep} onChange={(e) => setKeep(+e.target.value)}>
+              {[0, 3, 5, 10, 20, 50].map((n) => (
+                <option key={n} value={n}>
+                  {n ? 'Últimas ' + n + ' cópias' : 'Todas as cópias'}
+                </option>
+              ))}
+            </select>
+          </label>
+          {keep > 0 && (
+            <p>
+              Após salvar, o aplicativo apagará os backups mais antigos que criou e verificou neste
+              cadastro. Arquivos alterados serão preservados.
+            </p>
+          )}
+        </div>
+      )}
       {automatic && (
         <label className="check">
           <input type="checkbox" checked={enabled} onChange={(e) => activate(e.target.checked)} />
@@ -237,7 +369,7 @@ export function Editor({
         <button type="button" onClick={close}>
           Cancelar
         </button>
-        <button className="primary" disabled={!!error || !group.trim()}>
+        <button className="primary" disabled={reading || !!error || !group.trim()}>
           <Check />
           {automatic && enabled ? 'Salvar e ativar' : 'Salvar configuração'}
         </button>

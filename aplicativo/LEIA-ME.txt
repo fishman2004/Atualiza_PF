@@ -1,6 +1,51 @@
-AtualizaPF 0.2.0 • Aplicativo funcional para Windows x64
+AtualizaPF 1.0.0 • Aplicativo funcional para Windows x64
 
 Esta edição abre o Excel e salva as planilhas originais.
+
+Recuperação do cadastro na versão 1.0.0
+• Em Configurações, use Criar cópia agora depois de configurar suas rotinas. O programa também atualiza a cópia ao sair normalmente. Minimizá-lo mantém a execução em segundo plano.
+• A cópia mais recente fica em %LOCALAPPDATA%\AtualizaPF\rotinas.recuperacao.sqlite3. Contém caminhos, preferências, regras e histórico. Mantenha a pasta privada. As próprias planilhas precisam de backups separados.
+• Se o cadastro estiver ausente ou danificado e houver uma cópia válida, o aplicativo pedirá confirmação para restaurar. Confira a data antes de aceitar. O cadastro danificado é preservado com o prefixo rotinas-anterior-. Alterações após a última cópia podem ficar de fora.
+• Após recuperar, confira os caminhos, atualize manualmente e verifique o resultado no Excel. Reative apenas as agendas desejadas e retome as agendas em Configurações. Comandos pendentes são descartados.
+• Se houver falha de gravação do cadastro, a fila para. Confira a última planilha, o espaço em disco e as permissões da pasta antes de reabrir.
+• Ao exportar o histórico, escolha um nome novo. Isso evita substituir arquivos existentes.
+
+Instalação e atualização na versão 0.9.0
+• Use o instalador no Windows 10 ou 11 x64 com Excel desktop e WebView2. A instalação é feita para sua conta, com atalho no menu Iniciar e atalho opcional na área de trabalho. O aplicativo não abre sozinho ao concluir a instalação.
+• O ZIP portátil continua disponível. Se iniciar com o Windows estiver habilitado na cópia portátil, desative essa opção nela antes de instalar. Reative na edição instalada se desejar.
+• Para atualizar a edição instalada, pause as agendas, espere a fila terminar, escolha Sair e execute o instalador mais recente. O instalador mantém a pasta e o cadastro. A instalação de uma versão anterior é bloqueada.
+• Para remover, use Configurações do Windows > Aplicativos > AtualizaPF > Desinstalar. O cadastro, o histórico, as planilhas e os backups permanecem no computador. Ao reinstalar, confira as agendas antes de retomar.
+• O instalador foi produzido com Inno Setup, de Jordan Russell e Martijn Laan.
+
+Para trocar de versão, pause as agendas, aguarde a fila terminar e use Sair. O cadastro é compartilhado pelo mesmo usuário do Windows. Desative o início automático antes de mudar de pasta. Evite abrir versões anteriores com agendas monitoradas, pois elas ignoram o monitoramento.
+
+Novidades da versão 0.8.0
+• Em Configurar rotina, selecione Intervalo ou Horários e abra Monitorar fonte. Escolha o arquivo externo que indica quando os dados mudam. A escolha não altera as consultas do Excel.
+• O app confere a fonte nos horários agendados. A primeira rodada processa uma fonte disponível e estável. Depois, a comparação usa data de modificação e tamanho. Se ambos se mantiverem iguais, alterações de conteúdo podem passar despercebidas. Prefira a agenda comum para consultas com várias fontes independentes.
+• Uma fonte vazia, indisponível ou gravada há menos de cinco segundos aguarda outro horário. Clique no nome da planilha para ver a última verificação. A execução manual e as chamadas por dependência continuam atualizando mesmo sem alteração na fonte.
+• Em Configurações, exporte as rotinas para um novo arquivo JSON. Ele contém caminhos e textos de validação. Guarde-o em local privado e importe apenas arquivos de origem confiável. O limite é de 500 rotinas e 4 MB.
+• Confira a prévia antes de importar. O aplicativo preserva cadastros existentes com o mesmo caminho. Confira unidades de rede e dependências. As novas agendas ficam desligadas, com a limpeza automática de backups desativada. Teste cada planilha manualmente e confira o resultado antes de ativar a agenda.
+• Ative Avisar ao concluir para receber avisos de sucesso na bandeja do Windows. A exibição depende dos ajustes de notificações do sistema.
+• Se a fila for interrompida por uma queda do aplicativo, confira as gravações e os backups. As agendas afetadas ficam desligadas. Dispensar o aviso mantém a exigência de um teste manual bem-sucedido.
+
+Desempenho na versão 0.5.0
+• Escolha os últimos 7, 14 ou 30 dias. O intervalo começa à meia-noite do primeiro dia e inclui hoje até a hora atual. A data de término define o dia do resultado. Os indicadores usam todos os registros do período.
+• A taxa de sucesso divide as conclusões pelo total de tentativas. Cada repetição conta separadamente. Um bloqueio por dependência não inicia o Excel e fica fora da taxa e do tempo médio.
+• Use o filtro de planilha e clique numa barra para ver um dia. Clique novamente para voltar ao período. A altura das barras representa a soma das tentativas e dos bloqueios.
+• Abra uma linha para conferir o último resultado no filtro e a ocorrência mais recente. “Recuperada” indica que houve um sucesso após uma ocorrência dentro do filtro. Ver cadastro atual abre as configurações de hoje, mesmo quando o caminho mudou.
+• “Com ocorrências” inclui as recuperadas. “Maior tempo médio” ordena apenas as planilhas que tiveram pelo menos uma tentativa. Esses filtros alteram somente a lista de diagnóstico.
+
+Novidades da versão 0.4.1
+• O aplicativo termina e verifica a cópia antes de mostrar o backup ou disponibilizar o arquivo recuperado. Se a rede cair, tente novamente após restabelecer o acesso. Um arquivo ~PF- com final .partial é uma cópia incompleta.
+• Ao aplicar o limite de backups, o programa conta apenas cópias íntegras registradas neste cadastro. Backups modificados são preservados fora dessa contagem. Os arquivos antigos não foram verificados retroativamente.
+
+Atualização importante da versão 0.4.0
+• Se usou o AtualizaPF 0.2.0 ou 0.3.0 com planilhas .xls antigas, confira os originais e as cópias antes de ativar as agendas. Essas versões podiam remover um .xls durante a gravação. A correção não recupera arquivos perdidos.
+• Saia da edição anterior antes de abrir esta. O cadastro é compartilhado pelo mesmo usuário do Windows. Para evitar disparos ao trocar de versão, pause as agendas e aguarde a fila terminar antes de sair.
+• Para .xls, o backup passou a ser obrigatório. É necessário acesso de gravação à pasta e à subpasta de backups. Uma falha de substituição exige revisão do original, dos backups e dos arquivos temporários. Não apague eventuais cópias ~PF- sem conferir.
+• Em Planilhas, use Conferir arquivos para verificar a lista filtrada. A comparação de tamanho e data com a última gravação não comprova o conteúdo nem consulta fontes externas.
+• Se o arquivo mudou de pasta ou nome, clique no nome, escolha Localizar planilha e confirme o novo caminho. As agendas vinculadas ficam desligadas. Teste manualmente e reative as rotinas desejadas. Os backups anteriores permanecem na pasta antiga.
+• No Histórico, as falhas recorrentes consideram os registros filtrados. Ao sair, a fila e as repetições pendentes são descartadas.
 
 Primeiro uso
 1. Extraia o ZIP em uma pasta local permanente. Abra AtualizaPF.exe.
@@ -18,6 +63,11 @@ Condições de uso
 • Cada tentativa usa uma instância isolada do Excel. O aplicativo solicita duas atualizações das consultas compatíveis, atualiza tabelas dinâmicas e recalcula. Não executa uma macro de atualização VBA. Arquivos protegidos, vínculos externos de fórmula e alguns tipos de conexão podem precisar de intervenção.
 • Se o arquivo estiver ocupado ou a rede indisponível, a fila continua. Para bloqueios reconhecidos, o aplicativo tenta novamente em 5 e 15 minutos a partir da primeira falha. Em caso de resultado incerto, a agenda da planilha é desativada. Confira o arquivo antes de retomar.
 • A confirmação do Excel não garante a data do conteúdo recebido. Para relatórios críticos, configure a validação de data ou texto em uma célula. Consultas sem linhas ou não verificáveis podem gerar revisão mesmo quando o resultado vazio é intencional.
-• As cópias de segurança opcionais ficam na subpasta “AtualizaPF - Backups” ao lado dos arquivos. Elas usam espaço e permanecem até que sejam removidas pelo responsável. Verifique as permissões do local. O formato .xls usa uma cópia de trabalho temporária na mesma pasta. Em caso de interrupção, verifique se restou algum arquivo ~PF-.
+• As cópias de segurança opcionais ficam na subpasta “AtualizaPF - Backups” ao lado dos arquivos. Por padrão, todas são mantidas. Se você escolher um limite, o aplicativo remove as versões antigas que registrou e verificou neste cadastro. Verifique as permissões do local. O formato .xls usa uma cópia de trabalho temporária na mesma pasta. Em caso de interrupção, verifique se restou algum arquivo ~PF-.
 • Use somente planilhas e origens confiáveis. Prefira um único computador responsável pela atualização de cada arquivo compartilhado. Não existe coordenação central entre computadores.
 • O cadastro, as regras e o histórico ficam em %LOCALAPPDATA%\AtualizaPF\rotinas.sqlite3. A exportação CSV inclui caminhos completos. Não compartilhe o banco ou relatórios sem revisar os dados.
+
+Novidades da 0.3.0
+• Abra a configuração individual e marque as planilhas em “Atualizar antes desta planilha”. Elas também serão salvas, mesmo em modo manual. Uma falha definitiva bloqueia as próximas planilhas vinculadas e desativa suas agendas até revisão.
+• Na lista, clique no nome do arquivo e escolha Ver backups. Selecione a versão e a pasta para criar um arquivo com o prefixo Recuperado-. O original permanece no lugar.
+• Antes de trocar de versão, saia do aplicativo anterior pela opção Sair. Os cadastros existentes do mesmo usuário do Windows serão reutilizados. Confirme as agendas antes de deixar o computador sem acompanhamento.

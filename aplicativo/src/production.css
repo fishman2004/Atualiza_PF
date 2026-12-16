@@ -325,7 +325,8 @@ dialog .modal > .row {
 .card:empty {
   display: none;
 }
-dialog form .end {
+dialog form .end,
+dialog .transfer-end {
   position: sticky;
   bottom: 0;
   padding: 12px 0 17px;
@@ -345,4 +346,143 @@ dialog .modal form .segments {
 }
 dialog .modal .check {
   margin-top: 10px;
+}
+.badge.blocked {
+  background: var(--warning);
+  color: var(--warntext);
+}
+.origins {
+  max-height: 215px;
+  overflow: auto;
+}
+.origins label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 6px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.origins label:hover {
+  background: var(--soft);
+}
+.origins input {
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.origins small {
+  display: block;
+}
+.source-note,
+.imports span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.profile-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: var(--mint);
+  color: var(--fore);
+  font-weight: 600;
+}
+.imports li {
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  line-height: 1.6;
+}
+dialog ul.imports {
+  padding: 0 8px 0 0;
+  max-height: clamp(92px, calc(90vh - 365px), 240px);
+}
+.transfer-actions,
+.recovery .origins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.recovery button {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.source-choice p {
+  line-height: 1.6;
+}
+.retention {
+  margin: 10px 0 0 27px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr 0.9fr 1.3fr;
+  margin: 16px 0;
+  padding: 17px 0;
+}
+.summary > div {
+  padding: 0 16px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+}
+.summary > div:last-child {
+  border: 0;
+}
+.summary b {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.summary > div:first-child b {
+  color: var(--fore);
+}
+.checks {
+  max-height: min(39vh, 390px);
+  overflow: auto;
+  padding: 4px;
+}
+.checks button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 20px 1fr 18px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.checks small,
+.checks span span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+.checks .attention {
+  color: var(--warntext);
+  background: var(--warning);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.recurring {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .summary {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+  }
+  .summary > div:nth-child(even) {
+    border: 0;
+  }
 }

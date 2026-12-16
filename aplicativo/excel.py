@@ -9,6 +9,8 @@ import os
 import shutil
 import gc
 import tempfile
+import backups
+from monitor import source_stamp
 
 
 class Review(Exception):
@@ -27,6 +29,29 @@ def items(collection):
 def status_file(path):
     st = path.stat()
     return (st.st_mtime_ns, st.st_size, st.st_ino)
+
+
+def replace_xls(original,updated,fingerprint):
+    """A API Unicode do Windows recebe primeiro o destino. Manter o original como backup."""
+    import ctypes
+    from ctypes import wintypes as wt
+    folder=backups.folder(original)
+    folder.mkdir(exist_ok=True)
+    backup=folder/(datetime.now().strftime('%Y%m%d-%H%M%S-%f_')+original.name)
+    if backup.exists():
+        raise Review('Já existe uma cópia com o mesmo nome. Confira a pasta de backups.')
+    before=backups.digest(original)
+    expected=backups.digest(updated)
+    replace=ctypes.WinDLL('kernel32',use_last_error=True).ReplaceFileW
+    replace.argtypes=(wt.LPCWSTR,wt.LPCWSTR,wt.LPCWSTR,wt.DWORD,wt.LPVOID,wt.LPVOID)
+    replace.restype=wt.BOOL
+    if status_file(original)!=fingerprint or not updated.stat().st_size:
+        raise Review('O original mudou ou a cópia está vazia. Confira antes de repetir.')
+    if not replace(str(original),str(updated),str(backup),0,None,None):
+        raise ctypes.WinError(ctypes.get_last_error())
+    if backups.digest(original)!=expected or backups.digest(backup)!=before:
+        raise Review('Gravação incerta. Confira o arquivo .xls e o backup antes de repetir.')
+    return dict(name=backup.name,sha=before)
 
 
 def check_cell(wb, rule):
@@ -145,8 +170,19 @@ def run_one(job, emit):
         nonlocal stage
         stage = name
         emit('stage', name)
+    def verify_source():
+        if job.get('expectedSource'):
+            try:
+                if os.path.samefile(job['watch'],path):
+                    raise Review('A fonte aponta para a própria planilha. Escolha outro arquivo.')
+                if source_stamp(job['watch'])==job['expectedSource']:
+                    return
+            except (OSError,ValueError):
+                pass
+            raise Review('A fonte mudou ou ficou indisponível. Confira os dados e reative a agenda após um teste.')
     try:
         step(stage)
+        verify_source()
         if path.name.startswith('~$') or path.suffix.lower() not in ('.xlsx','.xlsb','.xlsm','.xls'):
             raise Review('Formato de arquivo não permitido.')
         fingerprint = status_file(path)
@@ -194,15 +230,16 @@ def run_one(job, emit):
         check_cell(book, job.get('rule'))
         if book.ReadOnly or status_file(path) != fingerprint:
             raise Review('O arquivo mudou durante a atualização. Compare as versões antes de repetir.')
-        if job.get('backup'):
+        if job.get('backup') and not scratch:
             step('Criando cópia de segurança')
-            folder = path.parent / 'AtualizaPF - Backups'
-            folder.mkdir(exist_ok=True)
-            dest = folder / (datetime.now().strftime('%Y%m%d-%H%M%S-%f_')+path.name)
-            with dest.open('xb') as output, path.open('rb') as source:
-                shutil.copyfileobj(source, output)
-            if dest.stat().st_size != fingerprint[1] or status_file(path) != fingerprint:
+            try:
+                snapshot=backups.archive(path)
+            except ValueError as exc:
+                raise Review(str(exc)) from exc
+            if status_file(path) != fingerprint:
                 raise Review('O arquivo mudou durante a cópia de segurança.')
+            emit('backup',snapshot)
+        verify_source()
         step('Salvando')
         book.Save()
         if not book.Saved or path.stat().st_size <= 0:
@@ -212,9 +249,16 @@ def run_one(job, emit):
             book=None
             if status_file(path)!=fingerprint or not scratch.stat().st_size:
                 raise Review('O original mudou antes da gravação. Confira os dados.')
-            win32file.ReplaceFile(str(path), str(scratch), None, 0, None, None)
+            verify_source()
+            # Após iniciar a substituição, a cópia pode ser o único arquivo recuperável.
+            updated=scratch
             scratch=None
+            try:
+                emit('backup',replace_xls(path,updated,fingerprint))
+            except OSError as exc:
+                raise Review('Gravação incerta do .xls. Confira o original, a pasta de backups e a cópia ~PF- antes de repetir.') from exc
         saved = True
+        emit('stamp',list(status_file(path)[:2]))
         outcome = ('ok',f'Salva após duas rodadas. Consultas ou conexões: {n}. Tabelas dinâmicas: {m}.' if n+m else
                    'Cálculo concluído e arquivo salvo. Sem consultas ou tabelas dinâmicas.')
     except Review as exc:
@@ -297,6 +341,10 @@ def execute(job, report, worker=_worker):
             if kind=='stage':
                 last=payload
                 report(payload)
+            elif kind=='backup':
+                job['snapshot']=payload
+            elif kind=='stamp':
+                job['saved_stamp']=payload
             elif kind=='pid':
                 try:
                     handle=win32api.OpenProcess(win32con.SYNCHRONIZE|win32con.PROCESS_QUERY_INFORMATION|

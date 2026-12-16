@@ -10,7 +10,7 @@ const result = await build({
   legalComments: 'inline',
 });
 const js = result.outputFiles[0].text;
-const css = readFileSync('src/style.css', 'utf8')+readFileSync('src/production.css','utf8');
+const css = ['style','production','performance'].map(name=>readFileSync('src/'+name+'.css','utf8')).join('\n');
 const html =
   '<!doctype html><html lang="pt-BR" data-pref="Sistema"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; connect-src \'none\'"><title>AtualizaPF</title><style>' +
   css +

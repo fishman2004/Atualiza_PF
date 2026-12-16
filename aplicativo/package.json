@@ -13,11 +13,11 @@
     "typescript": "^5.9.3"
   },
   "name": "atualizapf",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "build": "tsc && node build.mjs",
-    "test": "node --test tests/agenda.test.mjs",
+    "test": "node --test tests/agenda.test.mjs tests/performance.test.mjs",
     "e2e": "playwright test"
   }
 }

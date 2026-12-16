@@ -33,15 +33,20 @@ import {
   PanelBottomClose,
   FileClock,
   FileCheck2,
+  ChartColumn,
 } from 'lucide-react';
 import { Logo, Artwork, Sheet } from './art';
 import { Editor } from './editor';
+import { Transfer } from './transfer';
+import { Copies, Summary, ordered } from './tools';
+import { CheckFiles, Relocate } from './locations';
+import { Performance } from './performance-view';
 import { format, desc } from './agenda';
 import type { FileItem, Snapshot, Cmd } from './types';
 const themes = ['Sistema', 'Claro', 'Escuro', 'Grafite', 'Alto contraste'];
 const themeIcons = [Monitor, Sun, Moon, Layers, Contrast];
-const pages = ['Planilhas', 'Agendamentos', 'Fila', 'Histórico', 'Configurações'];
-const icons = [Table2, CalendarClock, ListOrdered, History, Settings];
+const pages = ['Planilhas', 'Agendamentos', 'Fila', 'Histórico', 'Desempenho', 'Configurações'];
+const icons = [Table2, CalendarClock, ListOrdered, History, ChartColumn, Settings];
 const statuses: Record<string, string> = {
   idle: 'Manual',
   scheduled: 'Agendada',
@@ -49,6 +54,7 @@ const statuses: Record<string, string> = {
   running: 'Atualizando',
   busy: 'Indisponível',
   review: 'Revisar',
+  blocked: 'Bloqueada',
   ok: 'Concluída',
   retry: 'Nova tentativa',
 };
@@ -58,7 +64,7 @@ function Status({ value }: { value: string }) {
       ? CheckCircle2
       : value === 'running'
         ? LoaderCircle
-        : ['review', 'busy'].includes(value)
+        : ['review', 'busy', 'blocked'].includes(value)
           ? AlertCircle
           : Clock3;
   return (
@@ -186,7 +192,7 @@ function App() {
         return false;
       }
       if (result.message) tell(result.message);
-      if (['config', 'remove', 'pick', 'run'].includes(op)) clear();
+      if (['config', 'remove', 'pick', 'run', 'relocate', 'importRoutines'].includes(op)) clear();
       if (op !== 'exit') await sync();
       return true;
     } catch {
@@ -207,6 +213,7 @@ function App() {
   const d = data;
   const active = d.active;
   const files = d.files;
+  const interrupted = files.filter((f) => d.interrupted?.includes(f.id));
   const find = (id: string) => files.find((f) => f.id === id)!;
   const waiting = files.filter((f) => f.retry).sort((a, b) => a.retry - b.retry);
   const allJobs = [...(active ? [active] : []), ...d.queue];
@@ -218,9 +225,11 @@ function App() {
         ? 'queued'
         : f.retry
           ? 'retry'
-          : f.status === 'idle' && f.enabled
-            ? 'scheduled'
-            : f.status;
+          : f.enabled && ['missing', 'timeout'].includes(f.watchState || '')
+            ? 'review'
+            : f.status === 'idle' && f.enabled
+              ? 'scheduled'
+              : f.status;
   const chosen = files.filter((f) => selected.includes(f.id));
   const groups = [...new Set(files.map((f) => f.group))].sort();
   const visible = files.filter(
@@ -228,7 +237,7 @@ function App() {
       (!group || group === f.group) &&
       f.path.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()) &&
       (filter === 'all' ||
-        (filter === 'review' ? ['review', 'busy', 'retry'].includes(status(f)) : f.enabled)),
+        (filter === 'review' ? ['review', 'busy', 'retry', 'blocked'].includes(status(f)) : f.enabled)),
   );
   const records = d.history.filter(
     (h) =>
@@ -414,6 +423,23 @@ function App() {
                 {msg}
               </div>
             )}
+            {(page === 0 || page === 2) && interrupted.length > 0 && (
+              <section className="warning recovery">
+                <b>Fila interrompida · {interrupted.length} para conferir</b>
+                <p>
+                  As agendas destes arquivos foram desligadas. Confira a última gravação antes de repetir
+                  a atualização.
+                </p>
+                <div className="origins">
+                  {interrupted.map((f) => (
+                    <button key={f.id} onClick={() => open('detail', [f])}>
+                      {f.name}
+                    </button>
+                  ))}
+                </div>
+                <button onClick={() => run('dismiss')}>Dispensar aviso sem reativar</button>
+              </section>
+            )}
             {page !== 2 && (active || d.hold || d.queue.length > 0) && (
               <div className="guide">
                 <Clock3 />
@@ -466,7 +492,16 @@ function App() {
                         : 'Pausar agendas suspende novos disparos. A fila já iniciada continua.'}
                     </p>
                   </div>
-                  {page === 0 ? hand : pause}
+                  {page === 0 ? (
+                    <div className="buttons">
+                      <button disabled={!visible.length} onClick={() => open('check', visible)}>
+                        <FileCheck2 /> Conferir arquivos
+                      </button>
+                      {hand}
+                    </div>
+                  ) : (
+                    pause
+                  )}
                 </div>
                 <div className="filters buttons">
                   <label className="search">
@@ -552,11 +587,20 @@ function App() {
                           </td>
                           <td>
                             <button className="filebtn" onClick={() => open('detail', [f])}>
-                              {fileLabel(f, f.group)}
+                              {fileLabel(
+                                f,
+                                f.group +
+                                  (f.requires?.length ? ' · ' + f.requires.length + ' orig.' : ''),
+                              )}
                             </button>
                           </td>
                           <td className={page ? 'desc' : ''}>
                             {page ? desc(f.agenda) : format(f.success)}
+                            {page === 1 && f.watch && f.agenda.mode !== 'manual' && (
+                              <small className="source-note">
+                                {f.enabled ? 'Monitora fonte' : 'Fonte configurada'}
+                              </small>
+                            )}
                           </td>
                           <td>
                             {d.paused ? '—' : f.retry ? 'Repetir ' + format(f.retry) : format(f.due)}
@@ -627,7 +671,10 @@ function App() {
                           ? 'Fila pausada'
                           : 'Fila de atualização'}
                     </h2>
-                    <p>Uma planilha por vez. Pausar a fila mantém os próximos arquivos em espera.</p>
+                    <p>
+                      Uma planilha por vez. Entre agendas que venceram juntas, a mais atrasada entra
+                      primeiro.
+                    </p>
                   </div>
                   {hold}
                 </div>
@@ -671,7 +718,12 @@ function App() {
                     {d.queue.map((j) => (
                       <div className="row item" key={j.id}>
                         {fileLabel(find(j.id))}
-                        <span>{j.source} · Na fila</span>
+                        <span>
+                          {j.source} ·{' '}
+                          {j.waiting?.length
+                            ? 'Aguarda ' + j.waiting.map((id) => find(id)?.name).join(', ')
+                            : 'Na fila'}
+                        </span>
                         <button onClick={() => run('cancel', { ids: [j.id] })}>Retirar da fila</button>
                       </div>
                     ))}
@@ -693,7 +745,7 @@ function App() {
                 <div className="row sectionTitle">
                   <div>
                     <h2>Histórico de atualizações</h2>
-                    <p>Últimas 500 tentativas. A exportação inclui todo o histórico.</p>
+                    <p>Últimos 500 registros. A exportação inclui todo o histórico.</p>
                   </div>
                   <button disabled={!d.history.length} onClick={() => run('export')}>
                     <Download />
@@ -713,7 +765,7 @@ function App() {
                     onChange={(e) => setFilter(e.target.value)}
                   >
                     <option value="all">Todos os resultados</option>
-                    {['ok', 'busy', 'review'].map((k) => (
+                    {['ok', 'busy', 'review', 'blocked'].map((k) => (
                       <option key={k} value={k}>
                         {statuses[k]}
                       </option>
@@ -735,6 +787,7 @@ function App() {
                     ))}
                   </select>
                 </div>
+                <Summary records={records} />
                 <div className="card">
                   {!records.length && <p className="empty">Nenhum registro neste período e filtro.</p>}
                   {records.map((r, i) => (
@@ -744,7 +797,8 @@ function App() {
                         <Status value={r.status} />
                       </div>
                       <p>
-                        {format(r.end)} · {r.source} · Tentativa {r.attempt} · {r.stage} ·{' '}
+                        {format(r.end)} · {r.source} ·{' '}
+                        {r.attempt ? 'Tentativa ' + r.attempt : 'Sem execução'} · {r.stage} ·{' '}
                         {seconds(r.end - r.start)}
                       </p>
                       <p>{r.message}</p>
@@ -762,7 +816,8 @@ function App() {
                 </div>
               </>
             )}
-            {page === 4 && (
+            {page === 4 && <Performance data={d} details={(file) => open('detail', [file])} />}
+            {page === 5 && (
               <>
                 <div className="sectionTitle">
                   <h2>Preferências deste computador</h2>
@@ -810,8 +865,56 @@ function App() {
                       {d.notify ? 'Ativados' : 'Desativados'}
                     </button>
                   </div>
+                  <div className="row item">
+                    <div>
+                      <b>Avisar ao concluir</b>
+                      <p>Mostrar um aviso na bandeja quando a planilha solicitada for salva.</p>
+                    </div>
+                    <button
+                      disabled={!d.tray}
+                      aria-pressed={!!d.notifySuccess}
+                      aria-label="Avisar ao concluir"
+                      onClick={() => run('notifySuccess', { value: !d.notifySuccess })}
+                    >
+                      {d.notifySuccess ? 'Ativado' : 'Desativado'}
+                    </button>
+                  </div>
                   <div className="item">
-                    <b>AtualizaPF · 0.2.0</b>
+                    <b>Transferir rotinas</b>
+                    <p>
+                      Leve suas agendas, fontes e regras para outro computador usando um arquivo JSON.
+                    </p>
+                    <div className="transfer-actions">
+                      <button onClick={() => open('exportRoutines')} disabled={!files.length}>
+                        Exportar rotinas
+                      </button>
+                      <button onClick={() => open('importRoutines')}>Importar rotinas</button>
+                    </div>
+                  </div>
+                  <div className="item">
+                    <b>Recuperação do cadastro</b>
+                    <p>
+                      Ao sair, o aplicativo guarda uma cópia local das rotinas, preferências e histórico.
+                      Se o cadastro não abrir, você poderá recuperar essa cópia com as agendas desligadas.
+                    </p>
+                    <p>As planilhas precisam de backups próprios.</p>
+                    <div className="profile-copy">
+                      <span role="status">
+                        {d.profileCopy
+                          ? 'Última cópia · ' + new Date(d.profileCopy * 1000).toLocaleString('pt-BR')
+                          : 'Nenhuma cópia criada'}
+                      </span>
+                      <button
+                        disabled={loading || !!d.error || allJobs.length > 0}
+                        onClick={() => run('copyProfile')}
+                      >
+                        Criar cópia agora
+                      </button>
+                    </div>
+                    {allJobs.length > 0 && <p>Aguarde a fila terminar para criar uma cópia.</p>}
+                  </div>
+                  <div className="item">
+                    <b>AtualizaPF · 1.0.0</b>
                     <p>
                       Esta edição abre e salva arquivos reais no Excel. Ao minimizar, mantém a agenda em
                       execução. Ao sair, a agenda para. Use um computador responsável por cada planilha
@@ -826,19 +929,45 @@ function App() {
       </div>
       {modal && (
         <Modal
+          key={modal}
           title={
             {
               config: 'Configurar rotina',
               run: 'Atualizar e salvar?',
               remove: 'Remover da lista?',
               detail: 'Detalhes da planilha',
+              exportRoutines: 'Exportar rotinas',
+              importRoutines: 'Importar rotinas',
+              check: 'Conferir arquivos',
+              relocate: 'Localizar planilha',
+              backups: 'Recuperar uma cópia',
               exit: 'Sair do AtualizaPF?',
               startup: 'Início com o Windows',
             }[modal] || ''
           }
           close={close}
         >
-          {modal === 'config' && <Editor files={targets} run={run} close={close} now={d.now} />}
+          {modal === 'importRoutines' && <Transfer run={run} close={close} />}
+          {modal === 'exportRoutines' && (
+            <>
+              <p>
+                O JSON inclui caminhos locais e de rede, regras e textos de validação. Guarde-o em local
+                privado.
+              </p>
+              <p>
+                Planilhas, backups e histórico ficam neste computador. Escolha um nome de arquivo novo.
+              </p>
+              {confirm('Escolher destino', done('exportRoutines'))}
+            </>
+          )}
+          {modal === 'config' && (
+            <Editor catalog={files} files={targets} run={run} close={close} now={d.now} />
+          )}
+          {modal === 'backups' && <Copies file={targets[0]} run={run} close={close} />}
+          {modal === 'check' && (
+            <CheckFiles files={targets} details={(f) => open('detail', [f])} close={close} />
+          )}
+          {modal === 'relocate' && <Relocate file={targets[0]} run={run} close={close} />}
           {modal === 'detail' &&
             targets.map((t) => {
               const f = find(t.id) || t;
@@ -847,6 +976,21 @@ function App() {
                   <p>{f.path}</p>
                   <Status value={status(f)} />
                   <p>{f.message || 'Sem atualizações registradas.'}</p>
+                  {f.needs_test && (
+                    <p className="warning">Teste a atualização manual antes de ativar a agenda.</p>
+                  )}
+                  {f.watch && (
+                    <div className="preview">
+                      Fonte {f.enabled ? 'monitorada' : 'configurada · monitoramento inativo'}
+                      <br />
+                      {f.watch}
+                      <br />
+                      {f.checked
+                        ? 'Última verificação · ' + format(f.checked)
+                        : 'Sem verificações até agora.'}{' '}
+                      {f.watchInfo}
+                    </div>
+                  )}
                   <p>
                     Grupo · {f.group}
                     <br />
@@ -854,10 +998,26 @@ function App() {
                     <br />
                     Último sucesso · {format(f.success)}
                     <br />
-                    Backup · {f.backup ? 'Ativado' : 'Desativado'}
+                    Backup ·{' '}
+                    {f.name.toLowerCase().endsWith('.xls')
+                      ? 'Obrigatório para XLS'
+                      : f.backup
+                        ? 'Ativado'
+                        : 'Desativado'}
                     <br />
                     Validação · {f.rule ? f.rule.sheet + '!' + f.rule.cell : 'Processamento do Excel'}
                   </p>
+                  {!!f.requires?.length && (
+                    <p>Atualizar antes · {f.requires.map((id) => find(id)?.name).join(', ')}</p>
+                  )}
+                  <div className="buttons">
+                    <button onClick={() => open('backups', [f])}>
+                      <FileClock /> Ver backups
+                    </button>
+                    <button disabled={locked(f) || !!f.retry} onClick={() => open('relocate', [f])}>
+                      <Search /> Localizar planilha
+                    </button>
+                  </div>
                   {actionButtons([f])}
                 </div>
               );
@@ -868,13 +1028,15 @@ function App() {
                 O Excel fará duas rodadas e salvará os originais. Se o arquivo estiver em uso, haverá
                 tentativas após 5 e 15 minutos. Use apenas fontes confiáveis.
               </p>
-              <ul>
-                {targets.map((f) => (
+              <strong>Ordem prevista, incluindo as origens</strong>
+              <ol>
+                {ordered(files, targets).map((f) => (
                   <li key={f.id}>
-                    {f.path} · {f.backup ? 'Com backup' : 'Sem backup'}
+                    {f.path} ·{' '}
+                    {f.backup || f.name.toLowerCase().endsWith('.xls') ? 'Com backup' : 'Sem backup'}
                   </li>
                 ))}
-              </ul>
+              </ol>
               {d.hold && <p>A fila está pausada. Retome na aba Fila para começar.</p>}
               {confirm('Atualizar e salvar', done('run', {}, 2))}
             </>

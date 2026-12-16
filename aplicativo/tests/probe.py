@@ -63,9 +63,19 @@ def run():
             for ext,fmt in [('xlsx',51),('xlsm',52),('xlsb',50),('xls',56)]:
                 f=home/('planilha.'+ext)
                 create(x,f,fmt)
-                status=excel.execute(dict(path=str(f),timeout=30),print)
+                old=fingerprint(f)
+                job=dict(path=str(f),timeout=30)
+                status=excel.execute(job,print)
                 print(ext,status,flush=True)
-                assert status[0]=='ok'
+                assert status[0]=='ok' and f.is_file() and f.stat().st_size>0
+                if ext=='xls':
+                    assert fingerprint(home/'AtualizaPF - Backups'/job['snapshot']['name'])==old
+                    assert not list(home.glob('~PF-*'))
+                confirm=x.Workbooks.Open(str(f),ReadOnly=True)
+                try:
+                    assert confirm.Worksheets(1).Range('A2').Value==8
+                finally:
+                    confirm.Close(False)
             print('OK',flush=True)
         finally:
             x.Quit()

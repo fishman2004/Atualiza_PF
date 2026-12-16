@@ -5,3 +5,14 @@ node_modules/
 *.sqlite3
 ~$*
 ~PF-*
+*.xlsx
+*.xlsb
+*.xlsm
+*.xls
+*.csv
+*.sqlite*
+*.db
+*.log
+.env
+.env.*
+AtualizaPF - Backups/
